@@ -23,7 +23,6 @@
 #include "ArcGISMapsSDK/Components/ArcGISMapComponent.h"
 #include "ArcGISMapsSDK/Utils/ArcGISExtentInstanceData.h"
 #include "ArcGISMapsSDK/Utils/ArcGISMapExtentShapes.h"
-#include "ArcGISTabletopPlayerController.h"
 #include "Components/ActorComponent.h"
 #include "CoreMinimal.h"
 #include "Kismet/GameplayStatics.h"
