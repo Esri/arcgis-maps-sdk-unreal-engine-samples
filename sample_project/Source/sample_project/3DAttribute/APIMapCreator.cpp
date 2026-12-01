@@ -7,6 +7,7 @@
 #include "APIMapCreator.h"
 
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 
 #include "ArcGISMapsSDK/API/GameEngine/Elevation/Base/ArcGISElevationSource.h"
@@ -55,7 +56,7 @@ void AAPIMapCreator::SetVisualType(FString type)
 	{
 		return;
 	}
-	
+
 	if (type == "Building")
 	{
 		AttributeComponent->AttributeType = ArcGISVisualizationType::BuildingName;
@@ -210,6 +211,15 @@ void AAPIMapCreator::BeginPlay()
 		if (UIWidget)
 		{
 			UIWidget->AddToViewport();
+
+			if (APlayerController* playerController = UIWidget->GetOwningPlayer())
+			{
+				FInputModeGameAndUI inputMode;
+				inputMode.SetHideCursorDuringCapture(false);
+				playerController->SetInputMode(inputMode);
+				playerController->SetShowMouseCursor(true);
+			}
+
 			HideInstructions = UIWidget->FindFunction(FName("PlayAnim"));
 		}
 	}
