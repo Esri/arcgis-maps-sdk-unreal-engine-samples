@@ -56,7 +56,7 @@ void AAPIMapCreator::SetVisualType(FString type)
 	{
 		return;
 	}
-	
+
 	if (type == "Building")
 	{
 		AttributeComponent->AttributeType = ArcGISVisualizationType::BuildingName;
@@ -211,13 +211,15 @@ void AAPIMapCreator::BeginPlay()
 		if (UIWidget)
 		{
 			UIWidget->AddToViewport();
-			if (APlayerController* PlayerController = UIWidget->GetOwningPlayer())
+
+			if (APlayerController* playerController = UIWidget->GetOwningPlayer())
 			{
-				FInputModeGameAndUI InputMode;
-				InputMode.SetHideCursorDuringCapture(false);
-				PlayerController->SetInputMode(InputMode);
-				PlayerController->SetShowMouseCursor(true);
+				FInputModeGameAndUI inputMode;
+				inputMode.SetHideCursorDuringCapture(false);
+				playerController->SetInputMode(inputMode);
+				playerController->SetShowMouseCursor(true);
 			}
+
 			HideInstructions = UIWidget->FindFunction(FName("PlayAnim"));
 		}
 	}
