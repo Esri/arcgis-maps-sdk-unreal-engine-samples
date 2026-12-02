@@ -5,8 +5,8 @@
 ## How to setup (Overview Map Level)
 
 1. Open the **OverviewMap_bp** or **OverviewMap_cpp** level.
-2. Click on the **ArcGISMapActor** in the Outliner panel.
-3. Set your API key under the Authentication section in the Details panel.
+2. Select each map actor, **ArcGISMap** and **ArcGISOverviewMap**, in the Outliner panel.
+3. Set your API key on both under the Authentication section in the Details panel.
 4. Click Play and select a city from the list.
 
 ## How to setup (Sample Viewer)
