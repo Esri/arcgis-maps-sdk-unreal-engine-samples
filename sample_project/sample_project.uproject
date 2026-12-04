@@ -28,11 +28,7 @@
 			"Enabled": true
 		},
 		{
-			"Name": "ElectraPlayer",
-			"Enabled": true
-		},
-		{
-			"Name": "AV1DecoderElectra",
+			"Name": "BinkMedia",
 			"Enabled": true
 		}
 	]
