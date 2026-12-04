@@ -30,6 +30,10 @@
 		{
 			"Name": "ElectraPlayer",
 			"Enabled": true
+		},
+		{
+			"Name": "AV1DecoderElectra",
+			"Enabled": true
 		}
 	]
 }
