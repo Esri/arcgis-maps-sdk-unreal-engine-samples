@@ -26,10 +26,6 @@
 		{
 			"Name": "HttpBlueprint",
 			"Enabled": true
-		},
-		{
-			"Name": "WebMMoviePlayer",
-			"Enabled": true
 		}
 	]
 }
