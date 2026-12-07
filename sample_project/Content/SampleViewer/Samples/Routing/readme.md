@@ -11,7 +11,8 @@ This sample uses Esri's [routing service's REST API](https://developers.arcgis.c
 1. Open the **Routing** level
 2. Click on the **ArcGISMapActor** in the Outliner panel.
 3. Set your API key under **Authentication** section in the Details panel.
-4. Click play and left-click on two locations on the map while holding shift. The route between the two points will be shown. 
+4. Click play and left-click on two locations on the map while holding shift. The route between the two points will be shown.
+5. Click the reset button next to **Driving Time** to clear the route and reset the displayed time to **0** minutes.
 
 Note: This sample is only set up to work with mouse and keyboard.
 
