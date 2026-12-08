@@ -21,6 +21,14 @@ public class sample_projectEditorTarget : TargetRules
 	public sample_projectEditorTarget( TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Editor;
+		if (Platform == UnrealTargetPlatform.Win64 && Version.MajorVersion == 5 && Version.MinorVersion == 6)
+		{
+			DisablePlugins.Add("BinkMedia");
+		}
+		else if (!DisablePlugins.Contains("BinkMedia"))
+		{
+			EnablePlugins.Add("BinkMedia");
+		}
 		WindowsPlatform.bStrictConformanceMode = true;
 		ExtraModuleNames.AddRange( new string[] { "sample_project" } );
 		

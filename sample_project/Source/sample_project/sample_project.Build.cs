@@ -14,6 +14,7 @@
  */
 
 using UnrealBuildTool;
+using System.Linq;
 
 public class sample_project : ModuleRules
 {
@@ -25,7 +26,17 @@ public class sample_project : ModuleRules
 			"HTTP", "Json","JsonUtilities", "EnhancedInput", "ArcGISMapsSDK", "ArcGISSamples", "WebSockets"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] {  });
+		PrivateDependencyModuleNames.Add("MediaAssets");
+
+		bool bUseBink = !(Target.Platform == UnrealTargetPlatform.Win64 &&
+			Target.Version.MajorVersion == 5 && Target.Version.MinorVersion == 6) &&
+			!Target.DisablePlugins.Contains("BinkMedia");
+		PrivateDefinitions.Add("WITH_SAMPLE_BINK=" + (bUseBink ? "1" : "0"));
+		if (bUseBink)
+		{
+			PrivateDependencyModuleNames.Add("BinkMediaPlayer");
+			PrivateDependencyModuleNames.Add("Projects");
+		}
 
 		// Uncomment if you are using Slate UI
 		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });

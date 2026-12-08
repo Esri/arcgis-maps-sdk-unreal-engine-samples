@@ -22,7 +22,11 @@ This repository is composed of two separate Unity projects. If you would like to
 * The minimum version of Unreal Engine supported for the project is 5.6
 * ArcGISMaps SDK for Unreal Engine
 
-The Sample Viewer menu uses the original MP4 video on Windows with Unreal Engine 5.6 (including patch releases). All other platform and engine combinations use the BK2 video through the built-in Bink Media plugin. Keep both videos in `sample_project/Content/Movies` when packaging the project.
+The Sample Viewer menu uses the original MP4 video on Windows with Unreal Engine 5.6 (including patch releases). Bink is disabled for that editor target, and its playback code and module dependency are excluded from both editor and game builds. Other targets use the BK2 video through the built-in Bink Media plugin. The native menu widget creates its player and texture at runtime, without Bink asset references. Keep both videos in `sample_project/Content/Movies` when packaging the project.
+
+After changing Unreal Engine versions, rebuild the project's editor target before opening the editor. Bink is disabled in the project descriptor by default; supported editor targets enable it through their build receipts. Supported game targets build and stage Bink as a library, which the widget starts explicitly.
+
+On BK2 game targets, UnrealBuildTool can warn that the disabled Bink plugin is a module dependency. This is intentional: building it as a library avoids shared-build-environment restrictions in installed Unreal Engine distributions while keeping Windows UE 5.6 builds free of Bink.
 
 ### Requirements for XR Sample Project
 

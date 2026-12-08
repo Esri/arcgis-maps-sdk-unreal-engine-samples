@@ -21,6 +21,13 @@ public class sample_projectTarget : TargetRules
 	public sample_projectTarget( TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Game;
+		if (!(Platform == UnrealTargetPlatform.Win64 && Version.MajorVersion == 5 && Version.MinorVersion == 6) &&
+			!DisablePlugins.Contains("BinkMedia"))
+		{
+			// Installed-engine game targets cannot toggle plugins in their shared build environment.
+			BuildPlugins.Add("BinkMedia");
+			bRuntimeDependenciesComeFromBuildPlugins = true;
+		}
 		ExtraModuleNames.AddRange( new string[] { "sample_project" } );
 		
 		bLegacyParentIncludePaths = false;

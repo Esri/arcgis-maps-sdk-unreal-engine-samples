@@ -29,7 +29,7 @@
 		},
 		{
 			"Name": "BinkMedia",
-			"Enabled": true
+			"Enabled": false
 		}
 	]
 }
