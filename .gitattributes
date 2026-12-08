@@ -2,3 +2,4 @@
 *.txt text eol=lf
 *.sh text eol=lf
 git_hooks/** text eol=lf
+sample_project/Content/Movies/MainMenu_TextureArray.uasset filter=lfs diff=lfs merge=lfs -text
