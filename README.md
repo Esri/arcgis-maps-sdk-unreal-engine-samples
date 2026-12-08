@@ -22,6 +22,8 @@ This repository is composed of two separate Unity projects. If you would like to
 * The minimum version of Unreal Engine supported for the project is 5.6
 * ArcGISMaps SDK for Unreal Engine
 
+The Sample Viewer menu uses the original MP4 video on Windows with Unreal Engine 5.6 (including patch releases). All other platform and engine combinations use the BK2 video through the built-in Bink Media plugin. Keep both videos in `sample_project/Content/Movies` when packaging the project.
+
 ### Requirements for XR Sample Project
 
 * Computer running Windows (OpenXR is not supported on macOS)
