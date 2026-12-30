@@ -1,6 +1,6 @@
 # Compare Gaussian splats with other 3D layers
 
-This desktop C++ sample uses the Gaussian splat layer and budget APIs in ArcGIS Maps SDK for Unreal Engine 2.5. It uses the same locations and viewpoints as the [Unity sample](https://github.com/Esri/arcgis-maps-sdk-unity-samples/tree/main/sample_project/Assets/SampleViewer/Samples/GaussianSplatLayer).
+This desktop C++ sample uses the Gaussian splat layer and budget APIs in ArcGIS Maps SDK for Unreal Engine. 
 
 ![Downtown Boston with 3D Tiles on the left and Gaussian splats on the right](GaussianSplatLayer.png)
 

@@ -26,6 +26,7 @@ using Esri::GameEngine::Layers::ArcGISGaussianSplatLayer;
 
 struct FComparisonSite
 {
+public:
 	double Altitude;
 	double Heading;
 	double Latitude;
@@ -51,79 +52,57 @@ struct FComparisonSite
 };
 
 const FComparisonSite Sites[] = {
-	{660,
-	 25,
-	 42.3486,
+	{660, 25, 42.3486,
 	 TEXT("https://tiles.arcgis.com/tiles/z2tnIkrLQ2BRzr6P/arcgis/rest/services/Boston__Integrated_Mesh_3D_Tiles_WGS84/3DTilesServer/tileset.json"),
-	 EArcGISLayerType::ArcGISOGC3DTilesLayer,
-	 -71.0673,
-	 TEXT("Downtown Boston"),
-	 65,
+	 EArcGISLayerType::ArcGISOGC3DTilesLayer, -71.0673, TEXT("Downtown Boston"), 65,
 	 TEXT("https://tiles.arcgis.com/tiles/uujCiiEZAflDbdxE/arcgis/rest/services/Boston_Aerial_3D_Gaussian_Splat/3DTilesServer/tileset.json")},
-	{443.36,
-	 110.36,
-	 34.0590203,
+	{443.36, 110.36, 34.0590203,
 	 TEXT("https://tiles.arcgis.com/tiles/tgUWep3BZhLoHKNh/arcgis/rest/services/20190919_Phantom_Point_Cloud/SceneServer/layers/0"),
-	 EArcGISLayerType::ArcGISPointCloudLayer,
-	 -117.1981711,
-	 TEXT("Building Construction Site"),
-	 60.52,
+	 EArcGISLayerType::ArcGISPointCloudLayer, -117.1981711, TEXT("Building Construction Site"), 60.52,
 	 TEXT("https://tiles.arcgis.com/tiles/uujCiiEZAflDbdxE/arcgis/rest/services/Building_E_20190919_Gaussian_Splat/3DTilesServer/tileset.json")},
-	{423.15,
-	 11.43,
-	 48.7735042,
-	 TEXT("https://tiles-eu1.arcgis.com/7cCya5lpv5CmFJHv/arcgis/rest/services/Stuttgart_4cm/SceneServer/layers/0"),
-	 EArcGISLayerType::ArcGISIntegratedMeshLayer,
-	 9.1777181,
-	 TEXT("Stuttgart"),
-	 65.04,
+	{423.15, 11.43, 48.7735042, TEXT("https://tiles-eu1.arcgis.com/7cCya5lpv5CmFJHv/arcgis/rest/services/Stuttgart_4cm/SceneServer/layers/0"),
+	 EArcGISLayerType::ArcGISIntegratedMeshLayer, 9.1777181, TEXT("Stuttgart"), 65.04,
 	 TEXT("https://tiles-eu1.arcgis.com/7cCya5lpv5CmFJHv/arcgis/rest/services/Stuttgart_Reality_Twin/3DTilesServer/tileset.json")},
-	{1778.09,
-	 338.61,
-	 39.7411219,
+	{1778.09, 338.61, 39.7411219,
 	 TEXT("https://tiles.arcgis.com/tiles/uujCiiEZAflDbdxE/arcgis/rest/services/MileHigh_USGS_3DEP_DRCOG_2020_Lidar/SceneServer/layers/0"),
-	 EArcGISLayerType::ArcGISPointCloudLayer,
-	 -105.0187802,
-	 TEXT("Denver Stadium"),
-	 58.26,
-	 TEXT("https://tiles.arcgis.com/tiles/uujCiiEZAflDbdxE/arcgis/rest/services/Denver_Mile_High_Stadium_Drone_3D_Gaussian_Splat/3DTilesServer/tileset.json")},
-	{171.73,
-	 9.23,
-	 15.38191,
+	 EArcGISLayerType::ArcGISPointCloudLayer, -105.0187802, TEXT("Denver Stadium"), 58.26,
+	 TEXT("https://tiles.arcgis.com/tiles/uujCiiEZAflDbdxE/arcgis/rest/services/Denver_Mile_High_Stadium_Drone_3D_Gaussian_Splat/3DTilesServer/"
+		  "tileset.json")},
+	{171.73, 9.23, 15.38191,
 	 TEXT("https://tiles.arcgis.com/tiles/oQnbmhWcCuy4gMUa/arcgis/rest/services/Portcoast_IndustrialZone_Reality_3DMesh/SceneServer/layers/0"),
-	 EArcGISLayerType::ArcGISIntegratedMeshLayer,
-	 108.7979206,
-	 TEXT("Industrial Facility"),
-	 63.81,
-	 TEXT("https://tiles.arcgis.com/tiles/uujCiiEZAflDbdxE/arcgis/rest/services/Portcoast_3DGS_IndustrialFacility/3DTilesServer/tileset.json")}
-};
+	 EArcGISLayerType::ArcGISIntegratedMeshLayer, 108.7979206, TEXT("Industrial Facility"), 63.81,
+	 TEXT("https://tiles.arcgis.com/tiles/uujCiiEZAflDbdxE/arcgis/rest/services/Portcoast_3DGS_IndustrialFacility/3DTilesServer/tileset.json")}};
 
 // The SDK creates new mesh components as tiles stream in. Leave terrain visible in both views.
 bool IsComparisonMesh(UMeshComponent* mesh)
 {
 	static const FName billboard(TEXT("Billboard"));
-	static const FName sceneNode(TEXT("SceneNode"));
-	static const FName unlitSceneNode(TEXT("UnlitSceneNode"));
 	auto* material = mesh->GetMaterial(0);
 
 	if (!material)
 	{
 		return false;
 	}
+
 	const FName name = material->GetMaterial()->GetFName();
+	static const FName sceneNode(TEXT("SceneNode"));
+	static const FName unlitSceneNode(TEXT("UnlitSceneNode"));
+
 	return name == sceneNode || name == unlitSceneNode || name == billboard;
 }
-}
+} // namespace
 
 AGaussianSplatComparison::AGaussianSplatComparison()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickGroup = TG_PostUpdateWork;
+
 	Capture = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("ComparisonCamera"));
 	SetRootComponent(Capture);
 	Capture->bMainViewCamera = true;
 	Capture->bCaptureOnMovement = false;
 	Capture->CaptureSource = SCS_FinalColorLDR;
+
 	// Desktop splats are composited by the SDK's before-DOF post-process pass, not a mesh draw.
 	Capture->ShowFlags.SetPostProcessing(false);
 }
@@ -131,6 +110,8 @@ AGaussianSplatComparison::AGaussianSplatComparison()
 void AGaussianSplatComparison::BeginPlay()
 {
 	Super::BeginPlay();
+
+	TArray<FArcGISLayerInstanceData> mapLayers;
 	auto* viewport = GetWorld()->GetGameViewport();
 
 	if (!viewport || !viewport->Viewport || !MapActor || !Pawn || !Pawn->ArcGISLocation)
@@ -142,7 +123,6 @@ void AGaussianSplatComparison::BeginPlay()
 
 	// Keep each pair attached for the level's lifetime. Removing loaded splat layers can leave
 	// SDK 2.5's global budget setter referencing a released layer.
-	TArray<FArcGISLayerInstanceData> mapLayers;
 	mapLayers.SetNum(2 * UE_ARRAY_COUNT(Sites));
 
 	for (int32 index = 0; index < UE_ARRAY_COUNT(Sites); ++index)
@@ -150,6 +130,7 @@ void AGaussianSplatComparison::BeginPlay()
 		auto& left = mapLayers[2 * index];
 		auto& right = mapLayers[2 * index + 1];
 		const auto& site = Sites[index];
+
 		left.Name = FString::Printf(TEXT("%s - %s"), site.Name, site.GetCaption());
 		left.Source = site.LayerSource;
 		left.Type = site.LayerType;
@@ -161,7 +142,9 @@ void AGaussianSplatComparison::BeginPlay()
 		right.Type = EArcGISLayerType::ArcGISGaussianSplatLayer;
 		right.bIsVisible = index == SelectedSite;
 	}
+
 	MapActor->GetMapComponent()->SetLayers(MoveTemp(mapLayers));
+
 	PreviousBudget = ArcGISGaussianSplatLayer::GetSplatBudgetFactor();
 	bInitialized = true;
 	SelectSite(0);
@@ -190,7 +173,9 @@ void AGaussianSplatComparison::SelectSite(int32 index)
 	auto* map = MapActor->GetMapComponent().Get();
 	const auto& site = Sites[index];
 	auto* wgs84 = UArcGISSpatialReference::WGS84();
+
 	map->SetOriginPosition(UArcGISPoint::CreateArcGISPointWithXYZSpatialReference(site.Longitude, site.Latitude, 0, wgs84));
+
 	Pawn->GetMovementComponent()->StopMovementImmediately();
 	location->SetPosition(UArcGISPoint::CreateArcGISPointWithXYZSpatialReference(site.Longitude, site.Latitude, site.Altitude, wgs84));
 	location->SetRotation(UArcGISRotation::CreateArcGISRotation(site.Pitch, 0, site.Heading));
@@ -223,21 +208,25 @@ void AGaussianSplatComparison::SetComparison(bool bEnabled)
 		mapLayers[2 * index].bIsVisible = index == SelectedSite && bEnabled;
 		mapLayers[2 * index + 1].bIsVisible = index == SelectedSite;
 	}
+
 	map->SetLayers(MoveTemp(mapLayers));
 
 	if (bEnabled && !Capture->TextureTarget)
 	{
 		const auto size = GetWorld()->GetGameViewport()->Viewport->GetSizeXY();
 		auto* target = NewObject<UTextureRenderTarget2D>(this);
+
 		target->InitCustomFormat(FMath::Max(1, size.X), FMath::Max(1, size.Y), PF_B8G8R8A8, false);
 		Capture->TextureTarget = target;
 	}
+
 	Capture->SetVisibility(bEnabled);
 }
 
 void AGaussianSplatComparison::Tick(float deltaSeconds)
 {
 	Super::Tick(deltaSeconds);
+
 	auto* map = MapActor->GetMapComponent().Get();
 
 	for (USceneComponent* child : map->GetAttachChildren())
@@ -264,6 +253,7 @@ float AGaussianSplatComparison::ApplyBudget(float factor)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Could not set splat budget to %.1f: %s"), factor, *error.GetMessage());
 	}
+
 	return ArcGISGaussianSplatLayer::GetSplatBudgetFactor();
 }
 
@@ -276,5 +266,6 @@ void AGaussianSplatComparison::EndPlay(const EEndPlayReason::Type endPlayReason)
 		Capture->TextureTarget = nullptr;
 		ApplyBudget(PreviousBudget);
 	}
+
 	Super::EndPlay(endPlayReason);
 }
