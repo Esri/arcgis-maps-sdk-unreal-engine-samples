@@ -2,15 +2,15 @@
 
 This desktop C++ sample uses the Gaussian splat layer and budget APIs in ArcGIS Maps SDK for Unreal Engine 2.5. It uses the same locations and viewpoints as the [Unity sample](https://github.com/Esri/arcgis-maps-sdk-unity-samples/tree/main/sample_project/Assets/SampleViewer/Samples/GaussianSplatLayer).
 
-![Redlands construction site with a point cloud on the left and Gaussian splats on the right](GaussianSplatLayer.png)
+![Downtown Boston with 3D Tiles on the left and Gaussian splats on the right](GaussianSplatLayer.png)
 
 ## How to use the sample
 
 1. Play **SampleViewerLevel**, enter an ArcGIS API key, and choose **Samples > C++ > Gaussian Splat Layer**. Alternatively, open **GaussianSplatLayer** directly, set the key in the ArcGIS Maps SDK project settings or on **ArcGISMapActor**, and click **Play**.
-2. Drag the purple divider across Downtown Boston. The left side shows 3D Tiles and the right side shows Gaussian splats. Navigate with the ArcGIS pawn to inspect both layers from the same viewpoint.
-3. Open **Settings > Scene** to change locations. Selecting a scene restores the comparison, divider position, and labels.
-4. Drag **Splat Budget Factor** to preview a value from 0.1 to 2.0. Release to apply it, or use the arrow keys to apply one step at a time. The default is 1.0. Clear **Enable Comparison Slider** to view only the splats.
-5. Use **Info** to reopen the instructions. In the standalone level, **Sample Viewer** returns to the sample menu.
+2. Drag the round purple handle on the white divider across Downtown Boston. The left side shows 3D Tiles and the right side shows Gaussian splats. Navigate with the ArcGIS pawn to inspect both layers from the same viewpoint.
+3. Select the gear icon to open **Visualize Gaussian Splat**. Choose a location from **Scene** to restore the comparison, divider position, and labels. The up arrow collapses the panel.
+4. Drag **Splat Budget Factor** to preview a value from 0.1 to 2.0. Release to apply it, or use the arrow keys to apply one step at a time. The default is 1.0. Turn off **Enable Comparison Slider** to view only the splats.
+5. Use the **Info** icon to reopen the **Instructions** banner. When playing the level directly, select the logo in the upper left to return to the Sample Viewer.
 
 ## How it works
 
@@ -18,7 +18,9 @@ This desktop C++ sample uses the Gaussian splat layer and budget APIs in ArcGIS 
 
 The left layer's streamed meshes and point billboards are visible only in a scene capture. The capture uses the main camera without the desktop splat post-process pass.
 
-`SGaussianSplatOverlay` crops that full-size capture at the divider without changing its projection. A single draw indicator follows the center of the splat pane. Disabling comparison turns off the capture and hides the left layer. Leaving the level restores the previous SDK-wide splat budget.
+The **GaussianSplatLayer** Level Blueprint creates the `UserInterface/UI_GaussianSplatLayer` UMG Widget Blueprint and removes it when the level closes. Open the widget in **Designer** to edit the layout, shared Sample Viewer icons, Chakra Petch fonts, and Instructions animation. Open **Graph** to edit the controls and divider behavior.
+
+The widget clips the full-size capture at the divider without changing its projection. Disabling comparison turns off the capture and hides the left layer. Leaving the level restores the previous SDK-wide splat budget.
 
 ## About the data
 

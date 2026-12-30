@@ -5,14 +5,13 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "Input/Reply.h"
 
 #include "GaussianSplatComparison.generated.h"
 
 class AArcGISMapActor;
 class AArcGISPawn;
-class SGaussianSplatOverlay;
 class USceneCaptureComponent2D;
+class UTextureRenderTarget2D;
 
 UCLASS()
 class SAMPLE_PROJECT_API AGaussianSplatComparison : public AActor
@@ -21,6 +20,21 @@ class SAMPLE_PROJECT_API AGaussianSplatComparison : public AActor
 
 public:
 	AGaussianSplatComparison();
+
+	UFUNCTION(BlueprintCallable, Category = "Comparison")
+	float ApplyBudget(float factor);
+
+	UFUNCTION(BlueprintPure, Category = "Comparison")
+	FText GetComparisonLayerName() const;
+
+	UFUNCTION(BlueprintPure, Category = "Comparison")
+	UTextureRenderTarget2D* GetComparisonTexture() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Comparison")
+	void SelectSite(int32 index);
+
+	UFUNCTION(BlueprintCallable, Category = "Comparison")
+	void SetComparison(bool bEnabled);
 
 	UPROPERTY(EditInstanceOnly, Category = "Comparison")
 	TObjectPtr<AArcGISMapActor> MapActor;
@@ -34,15 +48,11 @@ protected:
 	void EndPlay(const EEndPlayReason::Type endPlayReason) override;
 
 private:
-	void SelectSite(int32 index);
-	void SetComparison(bool bEnabled);
-	float ApplyBudget(float factor);
-	FReply OpenViewer();
+	bool bInitialized = false;
 
 	UPROPERTY(VisibleAnywhere, Category = "Comparison")
 	TObjectPtr<USceneCaptureComponent2D> Capture;
 
-	TSharedPtr<SGaussianSplatOverlay> Overlay;
 	float PreviousBudget = 1.0f;
 	int32 SelectedSite = 0;
 };

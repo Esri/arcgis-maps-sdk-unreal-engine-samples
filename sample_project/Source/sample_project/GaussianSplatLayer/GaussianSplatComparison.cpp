@@ -8,7 +8,6 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "GameFramework/PawnMovementComponent.h"
-#include "Kismet/GameplayStatics.h"
 #include "Materials/Material.h"
 #include "UnrealClient.h"
 
@@ -18,11 +17,8 @@
 #include "ArcGISMapsSDK/BlueprintNodes/GameEngine/Geometry/ArcGISPoint.h"
 #include "ArcGISMapsSDK/BlueprintNodes/GameEngine/Geometry/ArcGISSpatialReference.h"
 #include "ArcGISMapsSDK/BlueprintNodes/GameEngine/Location/ArcGISRotation.h"
-#include "ArcGISMapsSDK/BlueprintNodes/GameEngine/View/ArcGISView.h"
 #include "ArcGISMapsSDK/Components/ArcGISLocationComponent.h"
 #include "ArcGISPawn.h"
-
-#include "SGaussianSplatOverlay.h"
 
 namespace
 {
@@ -45,7 +41,7 @@ struct FComparisonSite
 		switch (LayerType)
 		{
 			case EArcGISLayerType::ArcGISPointCloudLayer:
-				return TEXT("Point Cloud Scene Layer");
+				return TEXT("Point Cloud Layer");
 			case EArcGISLayerType::ArcGISIntegratedMeshLayer:
 				return TEXT("Integrated Mesh Layer");
 			default:
@@ -135,23 +131,18 @@ AGaussianSplatComparison::AGaussianSplatComparison()
 void AGaussianSplatComparison::BeginPlay()
 {
 	Super::BeginPlay();
-	auto* controller = GetWorld()->GetFirstPlayerController();
 	auto* viewport = GetWorld()->GetGameViewport();
 
-	if (!viewport || !viewport->Viewport || !controller || !MapActor || !Pawn || !Pawn->ArcGISLocation)
+	if (!viewport || !viewport->Viewport || !MapActor || !Pawn || !Pawn->ArcGISLocation)
 	{
-		UE_LOG(LogTemp, Error, TEXT("Gaussian splat comparison requires a viewport, player, ArcGIS map and ArcGIS pawn."));
+		UE_LOG(LogTemp, Error, TEXT("Gaussian splat comparison requires a viewport, ArcGIS map and ArcGIS pawn."));
 		SetActorTickEnabled(false);
 		return;
 	}
 
-	controller->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
-	controller->SetShowMouseCursor(true);
-
 	// Keep each pair attached for the level's lifetime. Removing loaded splat layers can leave
 	// SDK 2.5's global budget setter referencing a released layer.
 	TArray<FArcGISLayerInstanceData> mapLayers;
-	TArray<FString> names;
 	mapLayers.SetNum(2 * UE_ARRAY_COUNT(Sites));
 
 	for (int32 index = 0; index < UE_ARRAY_COUNT(Sites); ++index)
@@ -159,7 +150,6 @@ void AGaussianSplatComparison::BeginPlay()
 		auto& left = mapLayers[2 * index];
 		auto& right = mapLayers[2 * index + 1];
 		const auto& site = Sites[index];
-		names.Add(site.Name);
 		left.Name = FString::Printf(TEXT("%s - %s"), site.Name, site.GetCaption());
 		left.Source = site.LayerSource;
 		left.Type = site.LayerType;
@@ -173,21 +163,29 @@ void AGaussianSplatComparison::BeginPlay()
 	}
 	MapActor->GetMapComponent()->SetLayers(MoveTemp(mapLayers));
 	PreviousBudget = ArcGISGaussianSplatLayer::GetSplatBudgetFactor();
-	SAssignNew(Overlay, SGaussianSplatOverlay)
-		.SceneNames(names)
-		.InitialBudget(ApplyBudget(1.0f))
-		.OnSelectSite_UObject(this, &AGaussianSplatComparison::SelectSite)
-		.OnComparisonChanged_UObject(this, &AGaussianSplatComparison::SetComparison)
-		.OnApplyBudget_UObject(this, &AGaussianSplatComparison::ApplyBudget)
-		.OnOpenViewer_UObject(this, &AGaussianSplatComparison::OpenViewer)
-		.Standalone(GetLevel() == GetWorld()->PersistentLevel);
-	// -1 means append in SOverlay. Draw below both the SDK attribution and the viewer menu.
-	viewport->AddViewportWidgetContent(Overlay.ToSharedRef(), -2);
+	bInitialized = true;
 	SelectSite(0);
+}
+
+FText AGaussianSplatComparison::GetComparisonLayerName() const
+{
+	return FText::FromString(Sites[SelectedSite].GetCaption());
+}
+
+UTextureRenderTarget2D* AGaussianSplatComparison::GetComparisonTexture() const
+{
+	return Capture->TextureTarget;
 }
 
 void AGaussianSplatComparison::SelectSite(int32 index)
 {
+
+	if (!bInitialized || index < 0 || index >= UE_ARRAY_COUNT(Sites))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Cannot select Gaussian splat site %d."), index);
+		return;
+	}
+
 	auto* location = Pawn->ArcGISLocation;
 	auto* map = MapActor->GetMapComponent().Get();
 	const auto& site = Sites[index];
@@ -200,11 +198,17 @@ void AGaussianSplatComparison::SelectSite(int32 index)
 	SelectedSite = index;
 	Capture->bCameraCutThisFrame = true;
 	SetComparison(true);
-	Overlay->ShowSite(index, site.GetCaption());
 }
 
 void AGaussianSplatComparison::SetComparison(bool bEnabled)
 {
+
+	if (!bInitialized)
+	{
+		UE_LOG(LogTemp, Error, TEXT("The Gaussian splat comparison map is not initialized."));
+		return;
+	}
+
 	auto* map = MapActor->GetMapComponent().Get();
 	auto mapLayers = map->GetLayers();
 
@@ -228,19 +232,13 @@ void AGaussianSplatComparison::SetComparison(bool bEnabled)
 		target->InitCustomFormat(FMath::Max(1, size.X), FMath::Max(1, size.Y), PF_B8G8R8A8, false);
 		Capture->TextureTarget = target;
 	}
-	else if (!bEnabled)
-	{
-		Capture->TextureTarget = nullptr;
-	}
 	Capture->SetVisibility(bEnabled);
-	Overlay->SetComparisonTarget(Capture->TextureTarget);
 }
 
 void AGaussianSplatComparison::Tick(float deltaSeconds)
 {
 	Super::Tick(deltaSeconds);
 	auto* map = MapActor->GetMapComponent().Get();
-	Overlay->SetDrawing(map->GetView()->GetDrawStatus() == EArcGISDrawStatus::InProgress);
 
 	for (USceneComponent* child : map->GetAttachChildren())
 	{
@@ -269,23 +267,12 @@ float AGaussianSplatComparison::ApplyBudget(float factor)
 	return ArcGISGaussianSplatLayer::GetSplatBudgetFactor();
 }
 
-FReply AGaussianSplatComparison::OpenViewer()
-{
-	UGameplayStatics::OpenLevel(this, TEXT("/Game/SampleViewer/SampleViewerLevel"));
-	return FReply::Handled();
-}
-
 void AGaussianSplatComparison::EndPlay(const EEndPlayReason::Type endPlayReason)
 {
 
-	if (Overlay)
+	if (bInitialized)
 	{
-
-		if (auto* viewport = GetWorld()->GetGameViewport())
-		{
-			viewport->RemoveViewportWidgetContent(Overlay.ToSharedRef());
-		}
-		Overlay.Reset();
+		bInitialized = false;
 		Capture->TextureTarget = nullptr;
 		ApplyBudget(PreviousBudget);
 	}
